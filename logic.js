@@ -2,9 +2,13 @@ function digitsOfPhone(value) {
   return String(value === null || value === undefined ? "" : value).replace(/[\s\-()]/g, "");
 }
 
-function createClinic({ limit, tokens } = {}) {
+function isNewDay(savedDate, today) {
+  return savedDate !== undefined && today !== undefined && savedDate !== today;
+}
+
+function createClinic({ limit, tokens, savedDate, today } = {}) {
   const dailyLimit = limit === undefined ? 20 : limit;
-  const tokenList = Array.isArray(tokens) ? tokens : [];
+  const tokenList = isNewDay(savedDate, today) ? [] : (Array.isArray(tokens) ? tokens : []);
 
   function book({ name, phone } = {}) {
     const trimmedName = typeof name === "string" ? name.trim() : "";

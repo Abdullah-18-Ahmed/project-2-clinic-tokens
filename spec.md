@@ -24,6 +24,7 @@ A simple one-page clinic token system for a small clinic front desk, so patients
 - R5: "Call next" picks the lowest waiting token number (compared as numbers) and marks it called.
 - R6: If something is refused, or nobody is waiting, nothing changes and the page shows a clear message in a formal tone.
 - R7: The data is still there after refreshing the page. Data is saved by ui.js in localStorage; logic.js never touches the page or storage.
+- R8: The system must identify the current date automatically. When a new day starts, the token numbering resets to 1, and the previous day's tokens are no longer included in the active queue
 
 ## Edge cases
 - Empty or whitespace-only name: refused.
@@ -39,16 +40,15 @@ A simple one-page clinic token system for a small clinic front desk, so patients
 - Corrupt or old saved data: treated as an empty queue, with a visible notice.
 - localStorage disabled or full: saving may fail, but the page still works for the session.
 - Two tabs or two devices: data is separate or overwritten; not solved in this version.
-- Next day: old tokens remain because there is no automatic new day.
+- Next day: the new day starts automatically with an empty queue and numbering at 1; the previous day's tokens are not in the active queue.
 - Very long name or phone input: rejected or limited so the layout stays intact.
 - Name and phone are always displayed as text, never as HTML.
 
 ## Not included
 - Login.
 - SMS.
-- Automatic new day (one day only).
 - Multi-device or multi-tab sync.
 
 ## Change log
 - Version 1: first version
-- Version 2: name and phone validation relaxed to match the given tests and client brief (name only needs to be non-empty; phone has no 11-digit length check).
+- Version 2: R8 added and updated plan.md and task.md 

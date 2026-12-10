@@ -1,5 +1,6 @@
 (function () {
   var STORAGE_KEY = "clinic.tokens.v1";
+  var DATE_KEY = "clinic.date.v1";
 
   function isValidTokenList(value) {
     if (!Array.isArray(value)) {
@@ -17,29 +18,54 @@
     });
   }
 
-  function loadTokens() {
-    var raw;
+  function todayString() {
+    var now = new Date();
+    var month = String(now.getMonth() + 1).padStart(2, "0");
+    var day = String(now.getDate()).padStart(2, "0");
+    return now.getFullYear() + "-" + month + "-" + day;
+  }
+
+  function startFreshDay(today) {
     try {
-      raw = localStorage.getItem(STORAGE_KEY);
+      localStorage.setItem(STORAGE_KEY, "[]");
+      localStorage.setItem(DATE_KEY, today);
     } catch (error) {
-      return { tokens: [], corrupt: false };
-    }
-    if (raw === null) {
-      return { tokens: [], corrupt: false };
-    }
-    try {
-      var parsed = JSON.parse(raw);
-      if (!isValidTokenList(parsed)) {
-        return { tokens: [], corrupt: true };
-      }
-      return { tokens: parsed, corrupt: false };
-    } catch (error) {
-      return { tokens: [], corrupt: true };
+      return;
     }
   }
 
-  var loaded = loadTokens();
-  var clinic = createClinic({ tokens: loaded.tokens });
+  function loadState() {
+    var today = todayString();
+    var rawTokens;
+    var savedDate;
+    try {
+      rawTokens = localStorage.getItem(STORAGE_KEY);
+      savedDate = localStorage.getItem(DATE_KEY);
+    } catch (error) {
+      return { tokens: [], savedDate: undefined, today: today, notice: false };
+    }
+
+    var parsed = [];
+    if (rawTokens !== null) {
+      try {
+        parsed = JSON.parse(rawTokens);
+      } catch (error) {
+        parsed = null;
+      }
+      if (!isValidTokenList(parsed)) {
+        return { tokens: [], savedDate: savedDate, today: today, notice: true };
+      }
+    }
+
+    var notice = savedDate === null && rawTokens !== null && parsed.length > 0;
+    return { tokens: parsed, savedDate: savedDate, today: today, notice: notice };
+  }
+
+  var state = loadState();
+  if (isNewDay(state.savedDate, state.today)) {
+    startFreshDay(state.today);
+  }
+  var clinic = createClinic({ tokens: state.tokens, savedDate: state.savedDate, today: state.today });
 
   var messageBox = document.getElementById("message");
   var nowServing = document.getElementById("nowServing");
@@ -62,6 +88,7 @@
   function saveTokens() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(clinic.getTokens()));
+      localStorage.setItem(DATE_KEY, todayString());
     } catch (error) {
       return;
     }
@@ -182,7 +209,7 @@
 
   render();
 
-  if (loaded.corrupt) {
+  if (state.notice) {
     showMessage("Saved data could not be read and has been reset. Please book a new token.", "error");
     saveTokens();
   }

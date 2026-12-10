@@ -15,7 +15,7 @@
 - Do not change test-tool.js, tests.html or the given tests T1 to T8 in tests.js.
 
 ## Function names in logic.js (the tests use these names)
-- `createClinic({ limit, tokens })` returns an object with the functions below. Both are optional. The normal limit is 20. `tokens` is saved data.
+- `createClinic({ limit, tokens, savedDate, today })` returns an object with the functions below. All are optional. The normal limit is 20. `tokens` is saved data. When `savedDate` and `today` are both given and differ, `tokens` is ignored and numbering starts at 1 (R8).
 - `book({ name, phone })` returns `{ ok: true, token: 1 }`
 - `cancel(token)` returns `{ ok: true }`
 - `callNext()` returns `{ ok: true, token: 1 }`
