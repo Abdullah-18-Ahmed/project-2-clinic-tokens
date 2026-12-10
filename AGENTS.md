@@ -25,6 +25,8 @@
 
 ## My rules (add 3 to 5 of your own)
 Write rules about HOW AI should work, not new features.
--
--
--
+-Do not change existing tests just to make the code pass.
+-Use clear and meaningful variable and function names.
+-Explain which files were changed and what was changed after each task.
+-Do not move to the next task until the current task has been checked and approved.
+-Do not add features that the client has not requested.

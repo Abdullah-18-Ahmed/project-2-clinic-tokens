@@ -1,22 +1,53 @@
 # spec.md: WHAT we are building
 
 ## Goal
-(What problem does this solve, and for whom?)
+A simple one-page clinic token system for a small clinic front desk, so patients get fair turn numbers and staff can call the next patient. This version covers one day only.
 
 ## Features
--
+- Book a token with a name and a phone number.
+- Cancel a token.
+- Call the next patient.
+- Show all tokens with their status: waiting, called or cancelled.
+- Show the current "Now serving" token.
+- Show a clear message when an action is refused.
+- Keep the data after refreshing the page.
 
 ## Rules
 (Use the same numbers as client-brief.md.)
-- R1:
+- R1: A booking needs a name and a phone number. Tokens start at 1 and go up by 1.
+  - Name: letters (including Urdu/Arabic letters) and spaces only, trimmed. Digits and special characters are refused.
+  - Phone: spaces, dashes and brackets are removed, then it must be exactly 11 digits. The phone is stored as a string.
+  - The next token number is the highest token number ever issued + 1, including cancelled tokens. There is no separate counter.
+- R2: One phone number cannot have two waiting tokens. Phones are compared by digits only, so different formatting does not bypass the rule. After being called or cancelled, the patient can book again.
+- R3: The daily limit is 20 patients (the limit can be set). Cancelled tokens do not count; called patients do. When the limit is reached, bookings are refused. Cancelling frees a slot but does not lower the next token number.
+- R4: Only a waiting token can be cancelled. A cancelled number is never used again.
+- R5: "Call next" picks the lowest waiting token number (compared as numbers) and marks it called.
+- R6: If something is refused, or nobody is waiting, nothing changes and the page shows a clear message in a formal tone.
+- R7: The data is still there after refreshing the page. Data is saved by ui.js in localStorage; logic.js never touches the page or storage.
 
 ## Edge cases
-(What can go wrong? What should the app do then?)
--
+- Empty or whitespace-only name, or a name with digits/special characters: refused.
+- Phone with wrong length or letters: refused. Spaces, dashes and brackets are allowed and removed before the 11-digit check.
+- Same phone in a different format while a waiting token exists: refused as a duplicate.
+- Phone whose token was called or cancelled: may book again.
+- Limit reached: booking refused; the message shows the actual limit.
+- Cancel a token number that does not exist: refused.
+- Cancel a token that is already called or cancelled: refused.
+- Call next when nobody is waiting (empty, all cancelled or all called): refused.
+- Cancelling creates a gap in token numbers; cancelled numbers are never reused.
+- After refresh, numbering continues from the highest ever token, not from 1.
+- Corrupt or old saved data: treated as an empty queue, with a visible notice.
+- localStorage disabled or full: saving may fail, but the page still works for the session.
+- Two tabs or two devices: data is separate or overwritten; not solved in this version.
+- Next day: old tokens remain because there is no automatic new day.
+- Very long name or phone input: rejected or limited so the layout stays intact.
+- Name and phone are always displayed as text, never as HTML.
 
 ## Not included
-(What are we NOT building?)
--
+- Login.
+- SMS.
+- Automatic new day (one day only).
+- Multi-device or multi-tab sync.
 
 ## Change log
 - Version 1: first version
