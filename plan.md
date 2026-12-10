@@ -11,7 +11,7 @@
 - Shape: a JSON list like `[{ token: 1, name, phone, status: "waiting" }]`.
 - status is "waiting", "called" or "cancelled".
 - No counter is saved. The next token is the highest saved token + 1, or 1 when empty.
-- phone is stored as entered (trimmed). Duplicate checks compare digits only.
+- name is stored trimmed. phone is stored as entered (trimmed). Duplicate checks compare digits only.
 
 ## Functions
 - `createClinic({ limit, tokens })`: limit defaults to 20, tokens defaults to an empty list. Returns the functions below.
@@ -20,8 +20,8 @@
 - `callNext()`: follows R5 (lowest waiting number, compared as numbers) and R6 (nobody waiting is refused). Returns `{ ok: true, token }`.
 - `getTokens()`: returns a copy of the token list in the R7 shape.
 - Refusals return `{ ok: false, error }` with these formal messages:
-  - Invalid name: "A valid patient name is required. Use letters and spaces only."
-  - Invalid phone: "A valid phone number is required. Enter exactly 11 digits (spaces, dashes and brackets are allowed)."
+  - Invalid name: "A valid patient name is required."
+  - Invalid phone: "A valid phone number is required. Use digits only (spaces, dashes and brackets are allowed)."
   - Duplicate waiting phone: "This phone number already has a waiting token. A new token cannot be booked until it is called or cancelled."
   - Limit reached: "The daily limit of {limit} patients has been reached. No further bookings can be made today."
   - Token not found: "No token with this number exists."

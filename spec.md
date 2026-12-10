@@ -15,8 +15,8 @@ A simple one-page clinic token system for a small clinic front desk, so patients
 ## Rules
 (Use the same numbers as client-brief.md.)
 - R1: A booking needs a name and a phone number. Tokens start at 1 and go up by 1.
-  - Name: letters (including Urdu/Arabic letters) and spaces only, trimmed. Digits and special characters are refused.
-  - Phone: spaces, dashes and brackets are removed, then it must be exactly 11 digits. The phone is stored as a string.
+  - Name: required and not empty after trimming. Digits are allowed. The name is stored trimmed.
+  - Phone: required. Spaces, dashes and brackets are removed; the rest must be digits only and not empty. The phone is stored as a string.
   - The next token number is the highest token number ever issued + 1, including cancelled tokens. There is no separate counter.
 - R2: One phone number cannot have two waiting tokens. Phones are compared by digits only, so different formatting does not bypass the rule. After being called or cancelled, the patient can book again.
 - R3: The daily limit is 20 patients (the limit can be set). Cancelled tokens do not count; called patients do. When the limit is reached, bookings are refused. Cancelling frees a slot but does not lower the next token number.
@@ -26,8 +26,8 @@ A simple one-page clinic token system for a small clinic front desk, so patients
 - R7: The data is still there after refreshing the page. Data is saved by ui.js in localStorage; logic.js never touches the page or storage.
 
 ## Edge cases
-- Empty or whitespace-only name, or a name with digits/special characters: refused.
-- Phone with wrong length or letters: refused. Spaces, dashes and brackets are allowed and removed before the 11-digit check.
+- Empty or whitespace-only name: refused.
+- Phone that is empty after removing spaces, dashes and brackets, or that contains letters: refused.
 - Same phone in a different format while a waiting token exists: refused as a duplicate.
 - Phone whose token was called or cancelled: may book again.
 - Limit reached: booking refused; the message shows the actual limit.
@@ -51,3 +51,4 @@ A simple one-page clinic token system for a small clinic front desk, so patients
 
 ## Change log
 - Version 1: first version
+- Version 2: name and phone validation relaxed to match the given tests and client brief (name only needs to be non-empty; phone has no 11-digit length check).
